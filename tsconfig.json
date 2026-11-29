@@ -18,10 +18,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "preserve",
-    "typeRoots": [
-      "./src/lib/*.ts"
-    ]
+    "jsx": "preserve"
   },
   "exclude": [
     "node_modules"

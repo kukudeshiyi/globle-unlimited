@@ -1,73 +1,52 @@
-import { useContext, useEffect, useState } from "react";
-import { Route, Routes, useSearchParams } from "react-router-dom";
+import { useCallback, useContext, useEffect, useState } from "react";
 import Game from "./pages/Game";
-import Header from "./components/Header";
-import Help from "./pages/Help";
-import Info from "./pages/Info";
 import Settings from "./pages/Settings";
 import Statistics from "./components/Statistics";
+import Modal from "./components/Modal";
 import { ThemeContext } from "./context/ThemeContext";
-import Fade from "./transitions/Fade";
-import { MobileOnlyView, TabletView, BrowserView } from "react-device-detect";
-import SnackAdUnit from "./components/SnackAdUnit";
-
+import { useStorageWarning } from "./hooks/useLocalStorage";
+import { getCluePalette } from "./util/colour";
 function App() {
-  // State
-  const [reSpin, setReSpin] = useState(false);
-  const [showStats, setShowStats] = useState(false);
-  const [params] = useSearchParams();
-  const practiceMode = Boolean(params.get("practice_mode"));
-
-  // Context
-  const themeContext = useContext(ThemeContext);
-
-  // Re-render globe
-  useEffect(() => {
-    if (reSpin) setTimeout(() => setReSpin(false), 1);
-  }, [reSpin]);
-
-  const dark = themeContext.theme.nightMode ? "dark" : "";
-
-  return (
-    <div
-      className={`max-w-xs sm:max-w-md md:max-w-2xl mx-auto 
-      z-20 absolute top-0 bottom-0 left-0 right-0 block ${dark}`}
-    >
-      <Header setReSpin={setReSpin} setShowStats={setShowStats} />
-
-      <Fade
-        show={showStats}
-        background="border-4 border-sky-300 dark:border-slate-700 bg-sky-100 
-        dark:bg-slate-900 drop-shadow-xl 
-      absolute z-10 w-full sm:w-fit inset-x-0 mx-auto py-6 px-6 rounded-md 
-      space-y-2"
-      >
-        <Statistics setShowStats={setShowStats} />
-      </Fade>
-      <Routes>
-        <Route path="/" element={<Help />} />
-        <Route
-          path="/game"
-          element={<Game reSpin={reSpin} setShowStats={setShowStats} />}
-        />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/info" element={<Info />} />
-      </Routes>
-      {!practiceMode && (
-        <div className="sm:py-4">
-          <MobileOnlyView>
-            <SnackAdUnit unitName="snack_mex1" siteId="2902" />
-          </MobileOnlyView>
-          <BrowserView>
-            <SnackAdUnit unitName="snack_dex1" siteId="2902" />
-          </BrowserView>
-          <TabletView>
-            <SnackAdUnit unitName="snack_dex1" siteId="2902" />
-          </TabletView>
-        </div>
-      )}
-    </div>
-  );
+    const [modal, setModal] = useState<"statistics" | "settings" | null>(null);
+    const { theme } = useContext(ThemeContext);
+    const failedStorage = useStorageWarning();
+    const close = useCallback(() => { setModal(null); if (["#settings", "#statistics"].includes(window.location.hash))
+        window.history.replaceState(null, "", "/"); }, []);
+    const showStats = useCallback(() => setModal("statistics"), []);
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme.nightMode ? "dark" : "light";
+        document.documentElement.classList.toggle("dark", theme.nightMode);
+    }, [theme.nightMode]);
+    useEffect(() => {
+        const palette = getCluePalette(theme.highContrast, theme.prideMode);
+        const root = document.documentElement;
+        root.dataset.clueMode = palette.mode;
+        ["far", "midFar", "mid", "midClose", "close"].forEach((name, index) => {
+            root.style.setProperty(`--clue-${name}`, palette.stops[index]);
+        });
+        document.querySelectorAll<HTMLElement>("[data-clue-reading-copy]").forEach(element => {
+            element.textContent = palette.readingCopy;
+        });
+        document.querySelectorAll<HTMLElement>("[data-clue-example-copy]").forEach(element => {
+            element.textContent = palette.exampleCopy;
+        });
+    }, [theme.highContrast, theme.prideMode]);
+    useEffect(() => {
+        if (window.location.search)
+            window.history.replaceState(null, "", "/" + window.location.hash);
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-game-action]"));
+        const onClick = (e: Event) => setModal((e.currentTarget as HTMLElement).dataset.gameAction as "settings" | "statistics");
+        buttons.forEach(b => { b.disabled = false; b.addEventListener("click", onClick); });
+        const hash = () => { if (window.location.hash === "#settings")
+            setModal("settings");
+        else if (window.location.hash === "#statistics")
+            setModal("statistics");
+        else
+            setModal(null); };
+        hash();
+        window.addEventListener("hashchange", hash);
+        return () => { buttons.forEach(b => b.removeEventListener("click", onClick)); window.removeEventListener("hashchange", hash); };
+    }, []);
+    return <div className={theme.nightMode ? "dark game-app" : "game-app"}>{failedStorage && <p className="storage-warning" role="status">Browser storage is unavailable or contained invalid data. You can still play; progress may not survive a reload.</p>}<Game showStats={showStats}/>{modal && <Modal title={modal === "statistics" ? "Your statistics" : "Game settings"} close={close}>{modal === "statistics" ? <Statistics /> : <Settings />}</Modal>}</div>;
 }
-
 export default App;

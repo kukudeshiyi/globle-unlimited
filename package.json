@@ -1,5 +1,5 @@
 {
-  "name": "globle",
+  "name": "globle-unlimited",
   "version": "1.6.0",
   "private": true,
   "dependencies": {
@@ -25,12 +25,16 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "node scripts/build.mjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "ts": "tsc -w",
     "analyze": "source-map-explorer 'build/static/js/*.js'",
-    "style-check": "npx tailwindcss -i ./src/index.css -o ./dist/output.css --watch"
+    "style-check": "npx tailwindcss -i ./src/index.css -o ./dist/output.css --watch",
+    "prestart": "node scripts/generate-site.mjs",
+    "prebuild": "node scripts/generate-site.mjs",
+    "preview": "node scripts/preview.mjs",
+    "seo:check": "node scripts/check-seo.mjs"
   },
   "eslintConfig": {
     "extends": [

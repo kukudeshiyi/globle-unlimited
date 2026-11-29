@@ -1,6 +1,5 @@
 import { scaleSequentialSqrt } from "d3-scale";
 import {
-  interpolateBuPu,
   interpolateOrRd,
   interpolateGreys,
   interpolateTurbo,
@@ -14,12 +13,57 @@ const RED_SQUARE = "🟥";
 const WHITE_SQUARE = "⬜";
 const YELLOW_SQUARE = "🟨";
 
-const MAX_DISTANCE = 15_000_000;
+export const MAX_DISTANCE = 15_000_000;
+
+type ClueMode = "default" | "highContrast" | "rainbow";
+
+type CluePalette = {
+  mode: ClueMode;
+  gradient: (value: number) => string;
+  stops: string[];
+  readingCopy: string;
+  exampleCopy: string;
+};
+
+const STOP_VALUES = [0, 0.25, 0.5, 0.75, 1];
+
+export function getCluePalette(
+  highContrast: boolean,
+  prideMode: boolean
+): CluePalette {
+  const mode: ClueMode = highContrast
+    ? "highContrast"
+    : prideMode
+    ? "rainbow"
+    : "default";
+  const gradient =
+    mode === "highContrast"
+      ? interpolateGreys
+      : mode === "rainbow"
+      ? interpolateTurbo
+      : interpolateOrRd;
+  return {
+    mode,
+    gradient,
+    stops: STOP_VALUES.map(value => gradient(value)),
+    readingCopy:
+      mode === "highContrast"
+        ? "Colour Blind Mode uses a grayscale gradient. Darker shades mean you are closer."
+        : mode === "rainbow"
+        ? "Rainbow colors use a multicolor gradient. Compare the numeric distances when judging closeness."
+        : "Pale colors are farther away, and orange to deep red means closer.",
+    exampleCopy:
+      mode === "highContrast"
+        ? "These example clues use grayscale because Colour Blind Mode is enabled."
+        : mode === "rainbow"
+        ? "These example clues use the Rainbow colors gradient. Compare the distances with the colors."
+        : "These default clue colors are the same in light and dark themes.",
+  };
+}
 
 export const getColour = (
   guess: Country,
   answer: Country,
-  nightMode: boolean,
   highContrast: boolean,
   prideMode: boolean
 ) => {
@@ -31,16 +75,9 @@ export const getColour = (
   if (guess.proximity == null) {
     guess["proximity"] = polygonDistance(guess, answer);
   }
-  const gradient = highContrast
-    ? interpolateGreys
-    : prideMode
-    ? interpolateTurbo
-    : nightMode
-    ? interpolateBuPu
-    : interpolateOrRd;
+  const { gradient } = getCluePalette(highContrast, prideMode);
   const colorScale = scaleSequentialSqrt(gradient).domain([MAX_DISTANCE, 0]);
-  const colour = colorScale(guess.proximity);
-  return colour;
+  return colorScale(guess.proximity);
 };
 
 export const getColourEmoji = (guess: Country, answer: Country) => {

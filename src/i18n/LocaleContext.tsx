@@ -3,8 +3,7 @@ import messages from "./messages";
 import { Locale } from "../lib/locale";
 
 import { IntlProvider } from "react-intl";
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { createContext, useEffect, useState } from "react";
+import { createContext } from "react";
 
 type Props = {
   children: any;
@@ -27,20 +26,11 @@ export const LocaleContext =
   createContext<LocaleContextType>(initialLocaleContext);
 
 export default function LocaleProvider({ children }: Props) {
-  const [storedLocale, storeLocale] = useLocalStorage<Locale>(
-    "locale",
-    initialLocale
-  );
-
-  const [locale, setLocale] = useState(storedLocale);
-
-  useEffect(() => {
-    storeLocale(locale);
-  }, [storeLocale, locale]);
-
+  // Restore saved language preferences when the full site is translated.
+  const { locale } = initialLocaleContext;
   return (
     <IntlProvider locale={locale} messages={messages[locale]}>
-      <LocaleContext.Provider value={{ locale, setLocale }}>
+      <LocaleContext.Provider value={initialLocaleContext}>
         {children}
       </LocaleContext.Provider>
     </IntlProvider>

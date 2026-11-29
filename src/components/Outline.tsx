@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default function Outline({ countryName, width }: Props) {
-  const { nightMode, highContrast, prideMode } = useContext(ThemeContext).theme;
+  const { highContrast, prideMode } = useContext(ThemeContext).theme;
 
   const country = countryData.find((p) => p.properties.NAME === countryName);
   if (!country)
@@ -34,7 +34,6 @@ export default function Outline({ countryName, width }: Props) {
   const colour = getColour(
     countryCopy,
     sampleAnswer,
-    nightMode,
     highContrast,
     prideMode
   );
