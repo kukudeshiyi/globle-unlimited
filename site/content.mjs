@@ -1,7 +1,7 @@
 export const site = {
   name: 'Globle Unlimited', url: 'https://globleunlimited.app',
   title: 'Globle Unlimited — Daily Country Game, Unlimited Guesses',
-  description: "Play Globle Unlimited and find today's mystery country with unlimited guesses. Follow color and distance clues, track your streak, and return for a new daily puzzle.",
+  description: "Play Globle Unlimited and find today's mystery country with unlimited guesses. Use color and distance clues to narrow it down, and track your daily streak.",
   intro: 'Guess one mystery country each day with as many guesses as you need. Use warmer colors and distance clues to narrow it down.',
 };
 export const questions = [
