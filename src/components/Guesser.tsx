@@ -1,11 +1,17 @@
-import { FormEvent, useContext, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, useContext, useRef, useState } from "react";
 import { Country } from "../lib/country";
 import { answerCountry, answerName } from "../util/answer";
 import { polygonDistance } from "../util/distance";
 import { LocaleContext } from "../i18n/LocaleContext";
 import { langNameMap } from "../i18n/locales";
 import messages from "../i18n/messages";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 const countries: Country[] = require("../data/country_data.json").features;
+const suggestionCountries = countries.map(({ properties: { NAME, FLAG } }) => ({
+    name: NAME,
+    flag: /^[a-z]{2}$/i.test(FLAG) ? FLAG.toLowerCase() : undefined,
+})).sort((a, b) => a.name.localeCompare(b.name, "en"));
+const suggestionsId = "country-suggestions";
 const alternatives = require("../data/alternate_names.json");
 type Props = {
     guesses: Country[];
@@ -15,12 +21,53 @@ type Props = {
 export default function Guesser({ guesses, setGuesses, win }: Props) {
     const [name, setName] = useState("");
     const [error, setError] = useState("");
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(-1);
+    const [suggestionsEnabled] = useLocalStorage("countrySuggestions", false);
+    const prefix = name.trim().toLowerCase();
+    const suggestions = suggestionsEnabled && showSuggestions && !win && prefix
+        ? suggestionCountries.filter(country => country.name.toLowerCase().startsWith(prefix)).slice(0, 5)
+        : [];
+    const expanded = suggestions.length > 0;
+    const activeId = expanded && activeIndex >= 0 ? `${suggestionsId}-${activeIndex}` : undefined;
     const input = useRef<HTMLInputElement>(null);
     const { locale } = useContext(LocaleContext);
+    function closeSuggestions() {
+        setShowSuggestions(false);
+        setActiveIndex(-1);
+    }
+
+    function selectSuggestion(country: string) {
+        setName(country);
+        closeSuggestions();
+        input.current?.focus();
+    }
+
+    function handleSuggestionKeys(e: KeyboardEvent<HTMLInputElement>) {
+        if (!expanded || e.nativeEvent.isComposing)
+            return;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const lastIndex = suggestions.length - 1;
+            const next = e.key === "ArrowDown"
+                ? (activeIndex + 1) % suggestions.length
+                : activeIndex <= 0 ? lastIndex : activeIndex - 1;
+            setActiveIndex(next);
+            document.getElementById(`${suggestionsId}-${next}`)?.scrollIntoView?.({ block: "nearest" });
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            closeSuggestions();
+        } else if (e.key === "Enter" && activeId) {
+            e.preventDefault();
+            selectSuggestion(suggestions[activeIndex].name);
+        }
+    }
+
     function submit(e: FormEvent) {
         e.preventDefault();
         if (win)
             return;
+        closeSuggestions();
         const normalized = name.trim().toLowerCase().replace(/&/g, "and").replace(/^st\s/g, "st. ");
         const alias = alternatives[locale]?.find((a: {
             alternative: string;
@@ -43,5 +90,44 @@ export default function Guesser({ guesses, setGuesses, win }: Props) {
         setName("");
         input.current?.focus();
     }
-    return <div className="guesser"><form onSubmit={submit}><label className="visually-hidden" htmlFor="country-guess">Your next country</label><div className="guess-fields"><input ref={input} id="country-guess" name="country" type="text" value={name} disabled={win} onChange={e => setName(e.target.value)} placeholder={messages[locale].Game1} autoComplete="off" autoCapitalize="words" spellCheck={false} aria-describedby="guess-feedback" aria-invalid={!!error}/><button className="primary-button" type="submit" disabled={win}>{messages[locale].Game2}</button></div></form><p id="guess-feedback" role="status" aria-live="polite" className={error ? "error-message" : win ? "success-message" : "muted"}>{error || (win ? messages[locale].Game7.replace("{answer}", answerCountry.properties[langNameMap[locale]] || answerName) : guesses.length ? `${guesses.length} guesses. Compare the distances to choose your next country.` : messages[locale].Game3)}</p></div>;
+    return <div className="guesser">
+        <form onSubmit={submit}>
+            <label className="visually-hidden" htmlFor="country-guess">Your next country</label>
+            <div className="guess-fields">
+                <div className="country-input">
+                    <input ref={input} id="country-guess" name="country" type="text" value={name}
+                        disabled={win} onChange={e => {
+                            setName(e.target.value);
+                            setShowSuggestions(suggestionsEnabled);
+                            setActiveIndex(-1);
+                        }}
+                        onBlur={closeSuggestions} onKeyDown={handleSuggestionKeys}
+                        placeholder={messages[locale].Game1} autoComplete="off" autoCapitalize="words" spellCheck={false}
+                        aria-describedby="guess-feedback" aria-invalid={!!error}
+                        role={suggestionsEnabled ? "combobox" : undefined}
+                        aria-autocomplete={suggestionsEnabled ? "list" : undefined}
+                        aria-expanded={suggestionsEnabled ? expanded : undefined}
+                        aria-controls={expanded ? suggestionsId : undefined}
+                        aria-activedescendant={activeId} />
+                    {expanded && <ul id={suggestionsId} className="country-suggestions" role="listbox" aria-label="Country suggestions">
+                        {suggestions.map(({ name, flag }, index) => (
+                            <li key={name} id={`${suggestionsId}-${index}`} role="option"
+                                aria-selected={index === activeIndex}
+                                onMouseDown={e => e.preventDefault()}
+                                onClick={() => selectSuggestion(name)}>
+                                {flag && <img className="country-suggestion-flag" src={`/flags/${flag}.svg`}
+                                    width={24} height={18} alt=""
+                                    onError={e => { e.currentTarget.hidden = true; }} />}
+                                <span>{name}</span>
+                            </li>
+                        ))}
+                    </ul>}
+                </div>
+                <button className="primary-button" type="submit" disabled={win}>{messages[locale].Game2}</button>
+            </div>
+        </form>
+        <p id="guess-feedback" role="status" aria-live="polite" className={error ? "error-message" : win ? "success-message" : "muted"}>
+            {error || (win ? messages[locale].Game7.replace("{answer}", answerCountry.properties[langNameMap[locale]] || answerName) : guesses.length ? `${guesses.length} guesses. Compare the distances to choose your next country.` : messages[locale].Game3)}
+        </p>
+    </div>;
 }

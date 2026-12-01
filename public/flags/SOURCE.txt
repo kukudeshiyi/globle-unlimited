@@ -1,0 +1,3 @@
+国旗素材来源：lipis/flag-icons v7.5.0（50a8bff005239b0d2d661254094dedb9c75dbef3）。
+https://github.com/lipis/flag-icons/tree/v7.5.0/flags/4x3
+本目录只包含 src/data/country_data.json 中 FLAG 字段对应的 4:3 素材。许可见 LICENSE.txt。

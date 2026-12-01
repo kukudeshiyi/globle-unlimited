@@ -61,12 +61,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 body .primary-button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: 8px 16px; background: #155b8b; color: #fff; border: 1px solid #104a72; border-radius: 4px; font-weight: 700; text-decoration: none; }
 body .primary-button:hover { background: #104a72; color: #fff; }
 .guess-fields button { flex-shrink: 0; }
+.country-input { position: relative; flex: 1; min-width: 0; }
+.country-suggestions {
+  --suggestion-highlight: #edf7ff;
+  --suggestion-indicator: #0b82cb;
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  list-style: none;
+  text-align: left;
+}
+html[data-theme=dark] .country-suggestions {
+  --suggestion-highlight: #2d3651;
+  --suggestion-indicator: #64c8ff;
+}
+.country-suggestions [role=option] {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.country-suggestion-flag {
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+.country-suggestions [role=option]:hover,
+.country-suggestions [aria-selected=true] {
+  background: var(--suggestion-highlight);
+  box-shadow: inset 3px 0 var(--suggestion-indicator);
+}
 .guesser #guess-feedback { min-height: 24px; margin: 8px 0 4px; font-size: 14px; }
 .play-layout { display: block; }
 .globe-stage { min-width: 0; width: 100%; max-width: 600px; margin: auto; aspect-ratio: 1; }
 .globe-container { position: relative; width: 100%; max-width: 600px; margin: auto; aspect-ratio: 1; }
 .globe { overflow: hidden; max-width: 100%; cursor: grab; touch-action: pan-y; }
 .globe:active { cursor: grabbing; }
+.globe-country-label { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #fffaf0; color: #000; }
 .globe-status { position: absolute; inset: 40% 10% auto; text-align: center; color: var(--muted); pointer-events: none; z-index: 1; }
 .globe-loading { min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: var(--muted); }
 .globe-zoom { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
@@ -79,6 +118,8 @@ body .text-button { background: transparent; border: 0; padding: 8px; color: var
 .results-panel ol { list-style: none; margin: 0; padding: 0; }
 .results-panel li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 4px 0; }
 .results-panel li button { flex: 1; background: transparent; border: 0; text-align: left; padding: 8px 0; overflow-wrap: anywhere; }
+.guess-list li button { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.guess-list li img { flex-shrink: 0; }
 .clue-dot, .guess-color { display: inline-block; flex-shrink: 0; width: 12px; height: 12px; border: 1px solid #0005; }
 .distance { white-space: nowrap; font-size: 14px; }
 .closest-label { margin-top: 14px; }

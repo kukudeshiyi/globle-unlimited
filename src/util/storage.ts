@@ -3,6 +3,8 @@ const count = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;
 export function validateStoredValue(key: string, v: any): boolean {
     if (key === "locale")
         return ["en-CA", "es-MX", "pt-BR", "de-DE", "fr-FR", "hu-HU", "it-IT", "pl-PL", "sv-SE"].includes(v);
+    if (key === "countrySuggestions")
+        return typeof v === "boolean";
     if (!v || typeof v !== "object")
         return false;
     if (key === "theme")

@@ -20,5 +20,23 @@ export default function List({ guesses, win, globeRef }: {
     if (!guesses.length) return null;
     const ordered = [...guesses].sort((a, b) => a.properties.NAME === answerName ? -1 : b.properties.NAME === answerName ? 1 : a.proximity - b.proximity);
     const items = sorted ? ordered : guesses;
-    return <><div className="results-title"><h2>Your guesses <span>{guesses.length}</span></h2><button className="text-button" onClick={() => setMiles(!miles)} aria-label={`Show distances in ${miles ? "kilometers" : "miles"}`}>{miles ? "mi → km" : "km → mi"}</button></div>{!guesses.length ? <div className="empty-guesses"><span aria-hidden="true">◎</span><p>Start anywhere in the world.</p><p className="muted">Your guesses and their distances will appear here.</p></div> : <><button className="text-button sort-button" onClick={() => setSorted(!sorted)}>Sort by {sorted ? "guess order" : "distance"}</button><ol className="guess-list">{items.map(c => { const correct = c.properties.NAME === answerName; return <li key={c.properties.NAME}><span className="guess-color" aria-hidden="true" style={{ background: getColour(c, answerCountry, theme.highContrast, theme.prideMode) }}/><button onClick={() => turnGlobe(findCentre(c), globeRef, "zoom")} aria-label={`Locate ${c.properties[langNameMap[locale]] || c.properties.NAME} on globe`}>{c.properties[langNameMap[locale]] || c.properties.NAME}</button><span className={correct ? "success-message distance" : "distance"}>{correct ? "Correct!" : formatDistance(c.proximity, miles)}</span></li>; })}</ol><p className="muted closest-label">{win ? "Answer found" : `Closest so far: ${ordered[0].properties[langNameMap[locale]] || ordered[0].properties.NAME}`}</p></>}</>;
+    return <><div className="results-title"><h2>Your guesses <span>{guesses.length}</span></h2><button className="text-button" onClick={() => setMiles(!miles)} aria-label={`Show distances in ${miles ? "kilometers" : "miles"}`}>{miles ? "mi → km" : "km → mi"}</button></div>{!guesses.length ? <div className="empty-guesses"><span aria-hidden="true">◎</span><p>Start anywhere in the world.</p><p className="muted">Your guesses and their distances will appear here.</p></div> : <><button className="text-button sort-button" onClick={() => setSorted(!sorted)}>Sort by {sorted ? "guess order" : "distance"}</button><ol className="guess-list">{items.map(country => {
+        const { NAME, FLAG } = country.properties;
+        const name = country.properties[langNameMap[locale]] || NAME;
+        const correct = NAME === answerName;
+        const flag = /^[a-z]{2}$/i.test(FLAG) ? FLAG.toLowerCase() : undefined;
+
+        return <li key={NAME}>
+            <span className="guess-color" aria-hidden="true"
+                style={{ background: getColour(country, answerCountry, theme.highContrast, theme.prideMode) }} />
+            <button onClick={() => turnGlobe(findCentre(country), globeRef, "zoom")} aria-label={`Locate ${name} on globe`}>
+                {flag && <img src={`/flags/${flag}.svg`} width={24} height={18} alt=""
+                    onError={e => { e.currentTarget.hidden = true; }} />}
+                <span>{name}</span>
+            </button>
+            <span className={correct ? "success-message distance" : "distance"}>
+                {correct ? "Correct!" : formatDistance(country.proximity, miles)}
+            </span>
+        </li>;
+    })}</ol><p className="muted closest-label">{win ? "Answer found" : `Closest so far: ${ordered[0].properties[langNameMap[locale]] || ordered[0].properties.NAME}`}</p></>}</>;
 }

@@ -87,14 +87,8 @@ export default function Globe({ guesses, globeRef }: Props) {
     function polygonColour(country: Country) {
         return getColour(country, answerCountry, highContrast, prideMode);
     }
-    // Label colour
     function getLabel(country: Country) {
-        const name = country.properties.ADMIN;
-        const prox = country.proximity;
-        const dayColour = prox < 750000 ? "gray-300" : "gray-900";
-        const nightColour = "gray-300";
-        const label = `<b class="text-${dayColour} dark:text-${nightColour}">${name}</b>`;
-        return label;
+        return `<b class="globe-country-label">${country.properties.ADMIN}</b>`;
     }
     // Polygon altitude
     function getAltitude(country: Country) {
