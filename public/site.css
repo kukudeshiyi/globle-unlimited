@@ -100,6 +100,11 @@ html[data-theme=dark] .country-suggestions {
   box-shadow: inset 3px 0 var(--suggestion-indicator);
 }
 .guesser #guess-feedback { min-height: 24px; margin: 8px 0 4px; font-size: 14px; }
+.puzzle-reveals { padding-block: 12px 4px; text-align: center; }
+.puzzle-reveal-actions { display: flex; flex-wrap: wrap; justify-content: center; }
+.puzzle-reveal-actions .text-button { min-height: 36px; scroll-margin-top: 16px; }
+.puzzle-reveal-results { font-size: 14px; }
+.puzzle-reveal-results p { margin: 0 0 4px; }
 .play-layout { display: block; }
 .globe-stage { min-width: 0; width: 100%; max-width: 600px; margin: auto; aspect-ratio: 1; }
 .globe-container { position: relative; width: 100%; max-width: 600px; margin: auto; aspect-ratio: 1; }

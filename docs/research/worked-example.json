@@ -1,0 +1,27 @@
+{
+  "target": "Peru",
+  "theme": "default day",
+  "note": "Independent demonstration; not a daily clue",
+  "guesses": [
+    {
+      "name": "China",
+      "className": "demo-far",
+      "distance": "~13,830 km"
+    },
+    {
+      "name": "Portugal",
+      "className": "demo-mid",
+      "distance": "~7,710 km"
+    },
+    {
+      "name": "Colombia",
+      "className": "demo-close",
+      "distance": "&lt; 10 km"
+    },
+    {
+      "name": "Peru",
+      "className": "demo-correct",
+      "distance": "Correct answer"
+    }
+  ]
+}

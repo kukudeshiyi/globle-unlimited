@@ -1,0 +1,12 @@
+{
+  "time": "2026-11-30T08:45:53.657Z",
+  "scope": "Local build files only; remote checks pending",
+  "results": [
+    {
+      "page": "/",
+      "initialHTML": "pass",
+      "uniqueHeadingAndMetadata": "pass",
+      "linksAndAssets": "pass"
+    }
+  ]
+}

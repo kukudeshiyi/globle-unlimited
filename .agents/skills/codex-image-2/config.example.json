@@ -1,0 +1,6 @@
+{
+  "api_base": "https://your-api.example.com/v1",
+  "api_key": "replace-with-your-key",
+  "model": "gpt-image-1",
+  "output_dir": ""
+}

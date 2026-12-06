@@ -1,0 +1,13 @@
+{
+  "path": "docs/assets/brand/candidate-a.png",
+  "provider": "custom",
+  "model": "gpt-image-2",
+  "width": 1254,
+  "height": 1254,
+  "requested_size": "1024x1024",
+  "format": "PNG",
+  "bytes": 1188181,
+  "quality": "high",
+  "generated_at": "2026-11-29T17:04:34+08:00",
+  "generation_seconds": 19.3
+}

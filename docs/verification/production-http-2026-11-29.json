@@ -1,0 +1,468 @@
+{
+  "date": "2026-11-29",
+  "commit": "0a7120bb4cad3d145679ba8d109a6abde5e613ec",
+  "home": {
+    "url": "https://globleunlimited.app/",
+    "status": 200,
+    "location": null,
+    "type": "text/html; charset=utf-8",
+    "robotsHeader": null,
+    "bytes": 10496
+  },
+  "lang": "en",
+  "headings": [
+    "h1",
+    "h2",
+    "h2",
+    "h3",
+    "h2",
+    "h2",
+    "h3",
+    "h3",
+    "h3",
+    "h3",
+    "h3",
+    "h3"
+  ],
+  "linkedMetadata": [
+    {
+      "rel": "canonical",
+      "href": "https://globleunlimited.app/"
+    },
+    {
+      "rel": "icon",
+      "href": "/favicon/favicon.ico",
+      "sizes": "any"
+    },
+    {
+      "rel": "icon",
+      "type": "image/png",
+      "sizes": "96x96",
+      "href": "/favicon/favicon-96x96.png"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "sizes": "180x180",
+      "href": "/favicon/apple-touch-icon.png"
+    },
+    {
+      "rel": "manifest",
+      "href": "/favicon/site.webmanifest"
+    }
+  ],
+  "metadata": [
+    {
+      "charset": "utf-8"
+    },
+    {
+      "name": "viewport",
+      "content": "width=device-width,initial-scale=1"
+    },
+    {
+      "name": "theme-color",
+      "content": "#f5f8fc"
+    },
+    {
+      "name": "description",
+      "content": "Play Globle Unlimited and find today's mystery country with unlimited guesses. Follow color and distance clues, track your streak, and return for a new daily puzzle."
+    },
+    {
+      "property": "og:type",
+      "content": "website"
+    },
+    {
+      "property": "og:title",
+      "content": "Globle Unlimited — Daily Country Game, Unlimited Guesses"
+    },
+    {
+      "property": "og:description",
+      "content": "Play Globle Unlimited and find today's mystery country with unlimited guesses. Follow color and distance clues, track your streak, and return for a new daily puzzle."
+    },
+    {
+      "property": "og:url",
+      "content": "https://globleunlimited.app/"
+    },
+    {
+      "property": "og:site_name",
+      "content": "Globle Unlimited"
+    },
+    {
+      "property": "og:image",
+      "content": "https://globleunlimited.app/images/share.png"
+    },
+    {
+      "property": "og:image:width",
+      "content": "1200"
+    },
+    {
+      "property": "og:image:height",
+      "content": "630"
+    },
+    {
+      "property": "og:image:alt",
+      "content": "Globle Unlimited: a daily country game with unlimited guesses"
+    },
+    {
+      "name": "twitter:card",
+      "content": "summary_large_image"
+    },
+    {
+      "name": "twitter:title",
+      "content": "Globle Unlimited — Daily Country Game, Unlimited Guesses"
+    },
+    {
+      "name": "twitter:description",
+      "content": "Play Globle Unlimited and find today's mystery country with unlimited guesses. Follow color and distance clues, track your streak, and return for a new daily puzzle."
+    },
+    {
+      "name": "twitter:image",
+      "content": "https://globleunlimited.app/images/share.png"
+    },
+    {
+      "name": "twitter:image:alt",
+      "content": "Globle Unlimited daily country game"
+    }
+  ],
+  "robots": {
+    "url": "https://globleunlimited.app/robots.txt",
+    "status": 200,
+    "location": null,
+    "type": "text/plain; charset=utf-8",
+    "robotsHeader": null,
+    "bytes": 73,
+    "body": "User-agent: *\nAllow: /\n\nSitemap: https://globleunlimited.app/sitemap.xml\n"
+  },
+  "sitemap": {
+    "url": "https://globleunlimited.app/sitemap.xml",
+    "status": 200,
+    "location": null,
+    "type": "application/xml",
+    "robotsHeader": null,
+    "bytes": 159,
+    "entries": [
+      "https://globleunlimited.app/"
+    ]
+  },
+  "requests": [
+    {
+      "url": "https://globleunlimited.app/game",
+      "status": 301,
+      "location": "/",
+      "type": "text/plain;charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 16
+    },
+    {
+      "url": "https://globleunlimited.app/settings",
+      "status": 301,
+      "location": "/#settings",
+      "type": "text/plain;charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 25
+    },
+    {
+      "url": "https://globleunlimited.app/about",
+      "status": 404,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 4166
+    },
+    {
+      "url": "https://globleunlimited.app/privacy",
+      "status": 404,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 4166
+    },
+    {
+      "url": "https://globleunlimited.app/info",
+      "status": 404,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 4166
+    },
+    {
+      "url": "https://globleunlimited.app/launch-check-unknown",
+      "status": 404,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 4166
+    },
+    {
+      "url": "https://globleunlimited.app/index.html",
+      "status": 308,
+      "location": "/",
+      "type": null,
+      "robotsHeader": null,
+      "bytes": 0
+    },
+    {
+      "url": "https://357be904.globleunlimited.pages.dev/",
+      "status": 200,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": "noindex",
+      "bytes": 10496
+    },
+    {
+      "url": "http://globleunlimited.app/",
+      "status": 301,
+      "location": "https://globleunlimited.app/",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "http://www.globleunlimited.app/",
+      "status": 301,
+      "location": "https://globleunlimited.app/",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "https://www.globleunlimited.app/",
+      "status": 301,
+      "location": "https://globleunlimited.app/",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "https://globleunlimited.pages.dev/",
+      "status": 301,
+      "location": "https://globleunlimited.app/",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "https://www.globleunlimited.app/sitemap.xml?check=1",
+      "status": 301,
+      "location": "https://globleunlimited.app/sitemap.xml?check=1",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "https://globleunlimited.pages.dev/sitemap.xml?check=1",
+      "status": 301,
+      "location": "https://globleunlimited.app/sitemap.xml?check=1",
+      "type": "text/html; charset=UTF-8",
+      "robotsHeader": null,
+      "bytes": 167
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/favicon.ico",
+      "status": 200,
+      "location": null,
+      "type": "image/vnd.microsoft.icon",
+      "robotsHeader": null,
+      "bytes": 6612
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/favicon-96x96.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 9768
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/apple-touch-icon.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 28777
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/site.webmanifest",
+      "status": 200,
+      "location": null,
+      "type": "application/manifest+json",
+      "robotsHeader": null,
+      "bytes": 473
+    },
+    {
+      "url": "https://globleunlimited.app/images/share.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 151907
+    },
+    {
+      "url": "https://globleunlimited.app/site.css",
+      "status": 200,
+      "location": null,
+      "type": "text/css; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 10374
+    },
+    {
+      "url": "https://globleunlimited.app/static/js/main.3d835655.js",
+      "status": 200,
+      "location": null,
+      "type": "application/javascript",
+      "robotsHeader": null,
+      "bytes": 1127101
+    },
+    {
+      "url": "https://globleunlimited.app/static/css/main.eb35697c.css",
+      "status": 200,
+      "location": null,
+      "type": "text/css; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 7324
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/android-chrome-192x192.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 32268
+    },
+    {
+      "url": "https://globleunlimited.app/favicon/android-chrome-512x512.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 203747
+    }
+  ],
+  "crawlerSimulations": [
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/",
+      "status": 200,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 10496
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/robots.txt",
+      "status": 200,
+      "location": null,
+      "type": "text/plain; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 73
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/sitemap.xml",
+      "status": 200,
+      "location": null,
+      "type": "application/xml",
+      "robotsHeader": null,
+      "bytes": 159
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/favicon/favicon.ico",
+      "status": 200,
+      "location": null,
+      "type": "image/vnd.microsoft.icon",
+      "robotsHeader": null,
+      "bytes": 6612
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/favicon/favicon-96x96.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 9768
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/favicon/apple-touch-icon.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 28777
+    },
+    {
+      "agent": "Googlebot simulation",
+      "url": "https://globleunlimited.app/favicon/site.webmanifest",
+      "status": 200,
+      "location": null,
+      "type": "application/manifest+json",
+      "robotsHeader": null,
+      "bytes": 473
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/",
+      "status": 200,
+      "location": null,
+      "type": "text/html; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 10496
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/robots.txt",
+      "status": 200,
+      "location": null,
+      "type": "text/plain; charset=utf-8",
+      "robotsHeader": null,
+      "bytes": 73
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/sitemap.xml",
+      "status": 200,
+      "location": null,
+      "type": "application/xml",
+      "robotsHeader": null,
+      "bytes": 159
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/favicon/favicon.ico",
+      "status": 200,
+      "location": null,
+      "type": "image/vnd.microsoft.icon",
+      "robotsHeader": null,
+      "bytes": 6612
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/favicon/favicon-96x96.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 9768
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/favicon/apple-touch-icon.png",
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "robotsHeader": null,
+      "bytes": 28777
+    },
+    {
+      "agent": "Bingbot simulation",
+      "url": "https://globleunlimited.app/favicon/site.webmanifest",
+      "status": 200,
+      "location": null,
+      "type": "application/manifest+json",
+      "robotsHeader": null,
+      "bytes": 473
+    }
+  ]
+}
