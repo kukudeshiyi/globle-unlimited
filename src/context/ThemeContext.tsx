@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useEffect, useState } from "react";
+import { createContext, ReactNode } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 
 // Use context as follows:
@@ -34,16 +34,7 @@ export const ThemeContext =
   createContext<ThemeContextType>(initialThemeContext);
 
 export const ThemeProvider = ({ children }: ProviderProps) => {
-  const [storedTheme, storeTheme] = useLocalStorage<Theme>(
-    "theme",
-    initialTheme
-  );
-
-  const [theme, setTheme] = useState(storedTheme);
-
-  useEffect(() => {
-    storeTheme(theme);
-  }, [storeTheme, theme]);
+  const [theme, setTheme] = useLocalStorage<Theme>("theme", initialTheme, true);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>

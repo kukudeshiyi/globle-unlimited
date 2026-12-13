@@ -8,6 +8,9 @@ const redirects={'/game':'/','/settings':'/#settings'};
 http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');let pathname;
  try{pathname=decodeURIComponent(url.pathname);}catch{res.writeHead(400);res.end('Bad request');return;}
+ if (pathname === '/globle-capitals' || pathname === '/globle-capitals/index.html') {
+  res.writeHead(301, { Location: '/globle-capitals/' + url.search });res.end();return;
+ }
  if(redirects[pathname]) {res.writeHead(301,{Location:redirects[pathname]});res.end();return;}
  let file=path.resolve(root,'.'+pathname);
  if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403);res.end();return;}

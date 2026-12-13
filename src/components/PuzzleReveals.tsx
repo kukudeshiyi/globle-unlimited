@@ -5,6 +5,24 @@ import { previousDay, today } from "../util/dates";
 const yesterday = previousDay(today);
 
 export default function PuzzleReveals() {
+    return <PuzzleRevealControls day={today} previousDate={yesterday} answer={answerName}
+        previousAnswer={answerForDay(yesterday).properties.NAME}/>;
+}
+
+export function PuzzleRevealPlaceholder() {
+    return <div className="puzzle-reveal-actions" role="group" aria-label="Hints and answers">
+        <button id="show-hint" className="text-button" type="button" disabled>Show hint</button>
+        <button id="reveal-today" className="text-button" type="button" disabled>Reveal today’s answer</button>
+        <button id="reveal-yesterday" className="text-button" type="button" disabled>Reveal yesterday’s answer</button>
+    </div>;
+}
+
+export function PuzzleRevealControls({ day, previousDate, answer, previousAnswer }: {
+    day: string;
+    previousDate: string;
+    answer: string;
+    previousAnswer: string;
+}) {
     const [showHint, setShowHint] = useState(false);
     const [showToday, setShowToday] = useState(false);
     const [showYesterday, setShowYesterday] = useState(false);
@@ -25,9 +43,9 @@ export default function PuzzleReveals() {
             </button>
         </div>
         <div className="puzzle-reveal-results" aria-live="polite">
-            <div id="puzzle-hint">{showHint && <p>First letter: <strong>{answerName[0]}</strong></p>}</div>
-            <div id="puzzle-answer-today">{showToday && <p><time dateTime={today}>{today}</time>: <strong>{answerName}</strong></p>}</div>
-            <div id="puzzle-answer-yesterday">{showYesterday && <p><time dateTime={yesterday}>{yesterday}</time>: <strong>{answerForDay(yesterday).properties.NAME}</strong></p>}</div>
+            <div id="puzzle-hint">{showHint && <p>First letter: <strong>{answer[0]}</strong></p>}</div>
+            <div id="puzzle-answer-today">{showToday && <p><time dateTime={day}>{day}</time>: <strong>{answer}</strong></p>}</div>
+            <div id="puzzle-answer-yesterday">{showYesterday && <p><time dateTime={previousDate}>{previousDate}</time>: <strong>{previousAnswer}</strong></p>}</div>
         </div>
     </div>;
 }

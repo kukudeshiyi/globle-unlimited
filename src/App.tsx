@@ -1,23 +1,27 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState, lazy, Suspense } from "react";
 import Game from "./pages/Game";
 import Settings from "./pages/Settings";
 import Statistics from "./components/Statistics";
 import Modal from "./components/Modal";
+import { PuzzleRevealPlaceholder } from "./components/PuzzleReveals";
 import { ThemeContext } from "./context/ThemeContext";
 import { useStorageWarning } from "./hooks/useLocalStorage";
 import { getCluePalette } from "./util/colour";
+const CapitalsGame = lazy(() => import("./pages/CapitalsGame"));
 function App() {
+    const capitals = /^\/globle-capitals(?:\/index\.html|\/)?$/.test(window.location.pathname);
     const [modal, setModal] = useState<"statistics" | "settings" | null>(null);
     const { theme } = useContext(ThemeContext);
     const failedStorage = useStorageWarning();
     const close = useCallback(() => { setModal(null); if (["#settings", "#statistics"].includes(window.location.hash))
-        window.history.replaceState(null, "", "/"); }, []);
+        window.history.replaceState(null, "", window.location.pathname); }, []);
     const showStats = useCallback(() => setModal("statistics"), []);
     useEffect(() => {
         document.documentElement.dataset.theme = theme.nightMode ? "dark" : "light";
         document.documentElement.classList.toggle("dark", theme.nightMode);
     }, [theme.nightMode]);
     useEffect(() => {
+        if (capitals) return;
         const palette = getCluePalette(theme.highContrast, theme.prideMode);
         const root = document.documentElement;
         root.dataset.clueMode = palette.mode;
@@ -30,10 +34,10 @@ function App() {
         document.querySelectorAll<HTMLElement>("[data-clue-example-copy]").forEach(element => {
             element.textContent = palette.exampleCopy;
         });
-    }, [theme.highContrast, theme.prideMode]);
+    }, [capitals, theme.highContrast, theme.prideMode]);
     useEffect(() => {
         if (window.location.search)
-            window.history.replaceState(null, "", "/" + window.location.hash);
+            window.history.replaceState(null, "", window.location.pathname + window.location.hash);
         const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-game-action]"));
         const onClick = (e: Event) => setModal((e.currentTarget as HTMLElement).dataset.gameAction as "settings" | "statistics");
         buttons.forEach(b => { b.disabled = false; b.addEventListener("click", onClick); });
@@ -47,6 +51,16 @@ function App() {
         window.addEventListener("hashchange", hash);
         return () => { buttons.forEach(b => b.removeEventListener("click", onClick)); window.removeEventListener("hashchange", hash); };
     }, []);
-    return <div className={theme.nightMode ? "dark game-app" : "game-app"}>{failedStorage && <p className="storage-warning" role="status">Browser storage is unavailable or contained invalid data. You can still play; progress may not survive a reload.</p>}<Game showStats={showStats}/>{modal && <Modal title={modal === "statistics" ? "Your statistics" : "Game settings"} close={close}>{modal === "statistics" ? <Statistics /> : <Settings />}</Modal>}</div>;
+    return <div className={theme.nightMode ? "dark game-app" : "game-app"}>
+        {failedStorage && <p className="storage-warning" role="status">Browser storage is unavailable or contained invalid data. You can still play; progress may not survive a reload.</p>}
+        {capitals ? <Suspense fallback={<>
+            <div className="globe-loading" role="status">Loading the game… You can read the rules below.</div>
+            <PuzzleRevealPlaceholder/>
+        </>}>
+            <CapitalsGame showStats={showStats} statisticsOpen={modal === "statistics"} closeStatistics={close}/>
+        </Suspense> : <Game showStats={showStats}/>}
+        {modal === "statistics" && !capitals && <Modal title="Your statistics" close={close}><Statistics/></Modal>}
+        {modal === "settings" && <Modal title="Game settings" close={close}><Settings capitals={capitals}/></Modal>}
+    </div>;
 }
 export default App;

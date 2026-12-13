@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactGlobe, { GlobeMethods } from "react-globe.gl";
 import { Country } from "../lib/country";
 import { answerCountry } from "../util/answer";
@@ -17,13 +17,16 @@ export default function Globe({ guesses, globeRef }: Props) {
     // Theme
     const { nightMode, prideMode, highContrast } = useContext(ThemeContext).theme;
     const outerRef = useRef<HTMLDivElement>(null);
-    const [size, setSize] = useState(320);
+    const [size, setSize] = useState(0);
     const [ready, setReady] = useState(false);
     const [failed, setFailed] = useState(false);
-    useEffect(() => {
-        const resize = new ResizeObserver(entries => setSize(Math.max(1, Math.floor(entries[0].contentRect.width))));
-        if (outerRef.current)
-            resize.observe(outerRef.current);
+    useLayoutEffect(() => {
+        const node = outerRef.current;
+        if (!node) return;
+        const measure = () => setSize(Math.max(1, Math.floor(node.getBoundingClientRect().width)));
+        const resize = new ResizeObserver(measure);
+        resize.observe(node);
+        measure();
         return () => resize.disconnect();
     }, []);
     useEffect(() => {
@@ -134,13 +137,13 @@ export default function Globe({ guesses, globeRef }: Props) {
       {!ready && !failed && <p className="globe-status" role="status">Loading interactive globe…</p>}
       {failed && <div className="globe-loading" role="alert"><p>The globe is unavailable. You can still use the distance list.</p><button onClick={() => window.location.reload()}>Reload and retry</button></div>}
       <div ref={containerRef} className="globe mx-auto cursor-grab text-center select-none" style={{ ...extraStyle, display: failed ? "none" : "block" }}>
-        <ReactGlobe className="select-none decoration-transparent cursor-grab " style={{ "-webkit-tap-highlight-color": "transparent" }} ref={globeRef} onGlobeReady={() => setReady(true)} globeImageUrl={globeImg(nightMode)} width={size} height={size} backgroundColor="#00000000" polygonsData={places}
+        {size > 0 && <ReactGlobe className="select-none decoration-transparent cursor-grab " style={{ "-webkit-tap-highlight-color": "transparent" }} ref={globeRef} onGlobeReady={() => setReady(true)} globeImageUrl={globeImg(nightMode)} width={size} height={size} backgroundColor="#00000000" polygonsData={places}
     // @ts-ignore
     polygonCapColor={polygonColour}
     // @ts-ignore
     polygonLabel={getLabel}
     // @ts-ignore
-    polygonAltitude={getAltitude} polygonSideColor="blue" onGlobeClick={(d) => turnGlobe(d, globeRef)} onPolygonClick={(p, e, c) => turnGlobe(c, globeRef)} polygonStrokeColor="#00000000" atmosphereColor={nightMode ? "rgba(63, 201, 255)" : "lightskyblue"} onZoom={globeOnZoom}/>
+    polygonAltitude={getAltitude} polygonSideColor="blue" onGlobeClick={(d) => turnGlobe(d, globeRef)} onPolygonClick={(p, e, c) => turnGlobe(c, globeRef)} polygonStrokeColor="#00000000" atmosphereColor={nightMode ? "rgba(63, 201, 255)" : "lightskyblue"} onZoom={globeOnZoom}/> }
       </div>
       {!failed && (<div className="globe-zoom">
           <button className={`border-[1px] rounded-md select-none ${btnText} ${btnFill} px-4 ${btnBorder}`} aria-label="Zoom out" onClick={() => zoom(0.2)}>
