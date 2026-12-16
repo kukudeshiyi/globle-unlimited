@@ -1,6 +1,6 @@
 import { FormEvent, KeyboardEvent, useContext, useRef, useState } from "react";
 import { Country } from "../lib/country";
-import { answerCountry, answerName } from "../util/answer";
+import { answerCountry } from "../util/answer";
 import { polygonDistance } from "../util/distance";
 import { LocaleContext } from "../i18n/LocaleContext";
 import { langNameMap } from "../i18n/locales";
@@ -13,12 +13,17 @@ const suggestionCountries = countries.map(({ properties: { NAME, FLAG } }) => ({
 })).sort((a, b) => a.name.localeCompare(b.name, "en"));
 const suggestionsId = "country-suggestions";
 const alternatives = require("../data/alternate_names.json");
-type Props = {
+type GuessAction =
+    | { setGuesses: React.Dispatch<React.SetStateAction<Country[]>>; onCountryGuess?: never }
+    | { onCountryGuess: (country: Country) => void; setGuesses?: never };
+type Props = GuessAction & {
     guesses: Country[];
-    setGuesses: React.Dispatch<React.SetStateAction<Country[]>>;
     win: boolean;
+    answer?: Country;
+    focusOnMount?: boolean;
+    answerLabel?: string;
 };
-export default function Guesser({ guesses, setGuesses, win }: Props) {
+export default function Guesser({ guesses, setGuesses, onCountryGuess, win, answer = answerCountry, focusOnMount, answerLabel }: Props) {
     const [name, setName] = useState("");
     const [error, setError] = useState("");
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -86,7 +91,8 @@ export default function Guesser({ guesses, setGuesses, win }: Props) {
             return;
         }
         setError("");
-        setGuesses([...guesses, { ...country, proximity: polygonDistance(country, answerCountry) }]);
+        if (onCountryGuess) onCountryGuess(country);
+        else setGuesses([...guesses, { ...country, proximity: polygonDistance(country, answer) }]);
         setName("");
         input.current?.focus();
     }
@@ -94,9 +100,10 @@ export default function Guesser({ guesses, setGuesses, win }: Props) {
         <form onSubmit={submit}>
             <label className="visually-hidden" htmlFor="country-guess">Your next country</label>
             <div className="guess-fields">
-                <div className="country-input">
+                <div className="country-input" style={onCountryGuess && expanded
+                    ? { "--suggestion-height": `${suggestions.length * 44 + 6}px` } as React.CSSProperties : undefined}>
                     <input ref={input} id="country-guess" name="country" type="text" value={name}
-                        disabled={win} onChange={e => {
+                        disabled={win} autoFocus={focusOnMount} onChange={e => {
                             setName(e.target.value);
                             setShowSuggestions(suggestionsEnabled);
                             setActiveIndex(-1);
@@ -127,7 +134,7 @@ export default function Guesser({ guesses, setGuesses, win }: Props) {
             </div>
         </form>
         <p id="guess-feedback" role="status" aria-live="polite" className={error ? "error-message" : win ? "success-message" : "muted"}>
-            {error || (win ? messages[locale].Game7.replace("{answer}", answerCountry.properties[langNameMap[locale]] || answerName) : guesses.length ? `${guesses.length} guesses. Compare the distances to choose your next country.` : messages[locale].Game3)}
+            {error || (win ? messages[locale].Game7.replace("{answer}", answerLabel || answer.properties[langNameMap[locale]] || answer.properties.NAME) : guesses.length ? `${guesses.length} guesses. Compare the distances to choose your next country.` : messages[locale].Game3)}
         </p>
     </div>;
 }

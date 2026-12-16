@@ -8,8 +8,10 @@ import { ThemeContext } from "./context/ThemeContext";
 import { useStorageWarning } from "./hooks/useLocalStorage";
 import { getCluePalette } from "./util/colour";
 const CapitalsGame = lazy(() => import("./pages/CapitalsGame"));
+const PracticeGame = lazy(() => import("./pages/PracticeGame"));
 function App() {
     const capitals = /^\/globle-capitals(?:\/index\.html|\/)?$/.test(window.location.pathname);
+    const practice = /^\/globle-practice(?:\/index\.html|\/)?$/.test(window.location.pathname);
     const [modal, setModal] = useState<"statistics" | "settings" | null>(null);
     const { theme } = useContext(ThemeContext);
     const failedStorage = useStorageWarning();
@@ -58,8 +60,10 @@ function App() {
             <PuzzleRevealPlaceholder/>
         </>}>
             <CapitalsGame showStats={showStats} statisticsOpen={modal === "statistics"} closeStatistics={close}/>
+        </Suspense> : practice ? <Suspense fallback={<div className="globe-loading practice-loading" role="status">Loading the game… You can read the rules below.</div>}>
+            <PracticeGame showStats={showStats} statisticsOpen={modal === "statistics"} closeStatistics={close}/>
         </Suspense> : <Game showStats={showStats}/>}
-        {modal === "statistics" && !capitals && <Modal title="Your statistics" close={close}><Statistics/></Modal>}
+        {modal === "statistics" && !capitals && !practice && <Modal title="Your statistics" close={close}><Statistics/></Modal>}
         {modal === "settings" && <Modal title="Game settings" close={close}><Settings capitals={capitals}/></Modal>}
     </div>;
 }

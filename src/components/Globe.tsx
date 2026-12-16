@@ -8,10 +8,11 @@ import { getColour } from "../util/colour";
 const territoryData: Country[] = require("../data/territories.json").features;
 type Props = {
     guesses: Country[];
+    answer?: Country;
     globeRef: React.MutableRefObject<GlobeMethods>;
 };
 const ZOOM_SPEED = 1;
-export default function Globe({ guesses, globeRef }: Props) {
+export default function Globe({ guesses, globeRef, answer = answerCountry }: Props) {
     // State
     const [places, setPlaces] = useState(guesses);
     // Theme
@@ -88,7 +89,7 @@ export default function Globe({ guesses, globeRef }: Props) {
     }, [globeRef, ready]);
     // Polygon colour
     function polygonColour(country: Country) {
-        return getColour(country, answerCountry, highContrast, prideMode);
+        return getColour(country, answer, highContrast, prideMode);
     }
     function getLabel(country: Country) {
         return `<b class="globe-country-label">${country.properties.ADMIN}</b>`;

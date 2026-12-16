@@ -28,3 +28,14 @@ it('loads the local flag once a guess appears and keeps the country button visib
     expect(country).toBeVisible();
     expect(country).toHaveTextContent('Canada');
 });
+
+it('labels the list with the visible guess count without adding a heading', () => {
+    const mexico = { ...countries.find(country => country.properties.NAME === 'Mexico')!, proximity: 2500 };
+    const { rerender } = render(<List guesses={[canada]} win={false} globeRef={globeRef} />);
+    expect(screen.getByRole('list', { name: 'Your guesses 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+
+    rerender(<List guesses={[canada, mexico]} win={false} globeRef={globeRef} />);
+    const list = screen.getByRole('list', { name: 'Your guesses 2' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+});

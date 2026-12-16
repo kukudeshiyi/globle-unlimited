@@ -12,4 +12,10 @@ export const gameCards = {
   href: '/globle-capitals/',
   thumbnail: '/images/game-card-capitals.png',
  },
+ practice: {
+  title: 'Globle Practice',
+  description: 'Guess a mystery country and start a fresh round anytime.',
+  href: '/globle-practice/',
+  thumbnail: '/images/game-card-practice.webp',
+ },
 };

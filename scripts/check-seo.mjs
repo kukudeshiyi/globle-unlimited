@@ -1,23 +1,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { gameCards } from '../site/game-cards.mjs';
+import { practiceSite } from '../site/practice-content.mjs';
 import * as capitals from '../site/capitals-content.mjs';
 const results=[];
 const file=path.join('build','index.html');
 const home=fs.readFileSync(file,'utf8');
 
-function checkExploreMore(html, destination, title) {
- const afterGame = /<section class="game-section"[^>]*>[\s\S]*?<\/section>\s*<section class="explore-more" aria-labelledby="explore-more-title">([\s\S]*?)<\/section>\s*<div class="reading-content">/;
+function checkExploreMore(html, expectedCards) {
+ const afterGame = /<section class="game-section(?: [^"]+)?"[^>]*>[\s\S]*?<\/section>\s*<nav class="explore-more" aria-labelledby="explore-more-title">([\s\S]*?)<\/nav>\s*<div class="reading-content">/;
  const block = html.match(afterGame)?.[1];
  assert(block, 'Explore More must sit between the game and the reading content');
- assert(block.includes('<h2 id="explore-more-title">Explore More</h2>'));
+ assert(block.includes('<p class="explore-more-label" id="explore-more-title">Explore More</p>'));
+ assert(!/<h[1-6](?:\s|>)/i.test(block), 'Explore More is navigation and must not add headings');
  const links = [...block.matchAll(/<a class="game-card" href="([^"]+)" aria-labelledby="([^"]+)">([\s\S]*?)<\/a>/g)];
- assert.equal(links.length, 1, 'Explore More must contain one game card');
- const [, href, label, anchor] = links[0];
- assert.equal(href, destination);
- assert(anchor.includes(`<strong id="${label}">${title}</strong>`), `Missing descriptive link text: ${title}`);
- assert.equal(html.split(`href="${destination}"`).length - 1, 1, `Keep the link to ${destination} in Explore More`);
- assert(fs.existsSync(path.join('build', destination, 'index.html')), `Missing destination page: ${destination}`);
+ assert.equal(links.length, expectedCards.length, 'Wrong number of game cards');
+ for (const [index, id] of expectedCards.entries()) {
+  const [, href, label, anchor] = links[index];
+  const { href: destination, title, thumbnail, description } = gameCards[id];
+  assert.equal(href, destination);
+  assert(anchor.includes(`<strong id="${label}">${title}</strong>`), `Missing descriptive link text: ${title}`);
+  assert(anchor.includes(description));
+  assert(anchor.includes(`src="${thumbnail}" width="48" height="48" alt="" loading="lazy" decoding="async"`));
+  assert(fs.existsSync(path.join('build', destination, 'index.html')), `Missing destination page: ${destination}`);
+  assert(fs.existsSync(path.join('build', thumbnail)), `Missing thumbnail: ${thumbnail}`);
+ }
 }
 
 {
@@ -35,7 +43,9 @@ function checkExploreMore(html, destination, title) {
    const target=path.join('build',href);
    assert(fs.existsSync(target),`${file}: missing ${href}`);
  }
- checkExploreMore(html, '/globle-capitals/', 'Globle Capitals');
+ checkExploreMore(html, ['capitals', 'practice']);
+ assert(html.includes('<a class="mode-link" href="/globle-practice/">Practice mode</a>'));
+ assert(html.includes('For more rounds, play <a href="/globle-practice/">Globle Practice</a> and start a new round anytime.'));
  results.push({page:'/',initialHTML:'pass',uniqueHeadingAndMetadata:'pass',linksAndAssets:'pass',exploreMore:'pass'});
 }
 for(const text of ['How to play Globle Unlimited','A worked example','Frequently asked questions','midnight in your local time','unlimited guesses'])assert(home.includes(text),text);
@@ -102,14 +112,63 @@ for(const match of home.matchAll(/<script type="application\/ld\+json">(.*?)<\/s
  for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
   assert(fs.existsSync(path.join('build', href)), `Missing Capitals asset ${href}`);
  }
- checkExploreMore(body, '/', 'Globle Unlimited');
+ checkExploreMore(body, ['country', 'practice']);
  const png = fs.readFileSync(path.join('build', image));
  assert.equal(png.subarray(1, 4).toString(), 'PNG');
  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
  results.push({ page: route, initialHTML: 'pass', exactCopyAndMetadata: 'pass', linksAndAssets: 'pass', exploreMore: 'pass' });
 }
+{
+ const { route, title, description, intro, image, imageAlt } = practiceSite;
+ const html = fs.readFileSync(path.join('build', route, 'index.html'), 'utf8');
+ const [head, body] = html.split('</head>');
+ const canonical = 'https://globleunlimited.app' + route;
+ for (const pattern of [/<title>/g, /<meta name="description"/g, /<link rel="canonical"/g, /<h1(?: |>)/g]) {
+  assert.equal((html.match(pattern) || []).length, 1);
+ }
+ assert(!/noindex|nofollow|user-scalable=no|maximum-scale=1/i.test(head));
+ assert(title.length >= 50 && title.length <= 60);
+ assert(description.length >= 120 && description.length <= 160);
+ for (const markup of [
+  '<html lang="en">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+  `<title>${title}</title>`, `<meta name="description" content="${description}">`, `<link rel="canonical" href="${canonical}">`,
+  `<meta property="og:url" content="${canonical}">`, '<meta name="twitter:card" content="summary_large_image">',
+  '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+  ...Object.entries({ title, description, image: 'https://globleunlimited.app' + image, 'image:alt': imageAlt }).flatMap(([field, value]) => [
+   `<meta property="og:${field}" content="${value}">`, `<meta name="twitter:${field}" content="${value}">`,
+  ]),
+ ]) assert(head.includes(markup), `Missing Practice metadata: ${markup}`);
+ assert(body.includes('<h1 class="wordmark">Globle Practice</h1>'));
+ assert(body.includes('<a class="mode-link" href="/">Daily challenge</a>'));
+ const practiceInstructions = body.match(/<section id="how-to-play"[^>]*>([\s\S]*?)<\/section>/);
+ assert(practiceInstructions?.[1].includes(`<p>${intro}</p>`));
+ assert(practiceInstructions.index > body.indexOf('id="root"'));
+ assert.deepEqual([...body.matchAll(/<h[23][^>]*>([^<]+)<\/h[23]>/g)].map(match => match[1]), [
+  'How to play Globle Practice', 'Hints, answers, and new rounds', 'Frequently asked questions',
+  'Does my practice round reset at midnight?', 'How are practice statistics counted?',
+ ]);
+ assert.equal(body.match(/<ol class="steps">([\s\S]*?)<\/ol>/)?.[1].match(/<li>/g)?.length, 3);
+ const schema = JSON.parse(head.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+ assert.equal(schema['@type'], 'WebSite');
+ assert.equal(schema.name, 'Globle Unlimited');
+ assert.equal(schema.url, 'https://globleunlimited.app/');
+ checkExploreMore(html, ['country', 'capitals']);
+ for (const [, anchor] of body.matchAll(/href="#([^"]+)"/g)) {
+  assert.equal(body.split(`id="${anchor}"`).length - 1, 1, `Missing or duplicate Practice anchor ${anchor}`);
+ }
+ for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+  assert(fs.existsSync(path.join('build', href)), `Missing Practice asset ${href}`);
+ }
+ const png = fs.readFileSync(path.join('build', image));
+ assert.equal(png.subarray(1, 4).toString(), 'PNG');
+ assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+ const thumbnail = fs.readFileSync(path.join('build', gameCards.practice.thumbnail));
+ assert.equal(thumbnail.subarray(8, 12).toString(), 'WEBP');
+ assert(thumbnail.length < 100_000);
+ results.push({ page: route, initialHTML: 'pass', exactCopyAndMetadata: 'pass', linksAndAssets: 'pass', exploreMore: 'pass' });
+}
 assert(fs.existsSync('build/404.html'));
-const sitemap=fs.readFileSync('build/sitemap.xml','utf8');assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url),['https://globleunlimited.app/', 'https://globleunlimited.app/globle-capitals/']);assert(!sitemap.includes('lastmod'));
+const sitemap=fs.readFileSync('build/sitemap.xml','utf8');assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url),['https://globleunlimited.app/', 'https://globleunlimited.app/globle-capitals/', 'https://globleunlimited.app/globle-practice/']);assert(!sitemap.includes('lastmod'));
 const robots=fs.readFileSync('build/robots.txt','utf8');assert(robots.includes('Sitemap: https://globleunlimited.app/sitemap.xml'));assert(!robots.includes('Disallow: /\n'));
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())walk(file);else assert(!/\.map$|^ads\.txt$|^\.env|^AGENTS\.md$/.test(entry.name),`Unexpected publish file ${file}`);}}
 walk('build');

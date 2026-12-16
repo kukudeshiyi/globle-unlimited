@@ -53,7 +53,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .header-control:hover { opacity: .7; }
 .game-section { max-width: 672px; margin: 0 auto; padding: 14px 0 12px; }
 .new-player-hint { text-align: center; font-size: 13px; margin: 0 0 10px; }
+.new-player-hint .mode-link { display: inline-block; margin-inline-start: 12px; }
 #root > .globe-loading { min-height: calc(min(600px, 100vw - 32px) + 140px); }
+.practice-section { --globe-size: min(600px, 100vw - 32px); }
+.practice-section #root .practice-loading { min-height: calc(var(--globe-size) + 172px); }
+.practice-section .country-input:has(.country-suggestions) { padding-bottom: min(14rem, var(--suggestion-height)); }
+.practice-section .guess-fields { align-items: flex-start; }
+.practice-section .country-suggestions { top: 48px; }
 .guesser { max-width: 450px; margin: 0 auto; text-align: center; }
 .guess-fields { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .guess-fields input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #aaa; border-radius: 4px; color: var(--ink); background: var(--field); font-size: 16px; }
@@ -113,13 +119,14 @@ html[data-theme=dark] .country-suggestions {
 .globe-country-label { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #fffaf0; color: #000; }
 .globe-status { position: absolute; inset: 40% 10% auto; text-align: center; color: var(--muted); pointer-events: none; z-index: 1; }
 .globe-loading { min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: var(--muted); }
+.practice-section .globe-stage > .globe-loading { min-height: calc(var(--globe-size) + 52px); }
+.practice-section .globe-container:not(:has([role=alert])) .globe { aspect-ratio: 1; }
 .globe-zoom { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
 .globe-zoom button { min-width: 44px; padding: 0 12px; font-size: 20px; }
 .results-panel { margin: 8px auto 0; max-width: 550px; }
 .results-title { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-.results-title h2, .results-title .results-label { font-size: 18px; margin: 0; }
-.results-title .results-label { font-weight: 700; }
-.results-title h2 span { margin-left: 6px; font-size: 14px; font-weight: 400; }
+.results-title .results-label { font-size: 18px; font-weight: 700; margin: 0; }
+.results-label .guess-count { margin-left: 6px; font-size: 14px; font-weight: 400; }
 body .text-button { background: transparent; border: 0; padding: 8px; color: var(--accent); font-size: 13px; text-decoration: underline; }
 .results-panel ol { list-style: none; margin: 0; padding: 0; }
 .results-panel li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 4px 0; }
@@ -154,7 +161,7 @@ html[data-theme=dark] .explore-more {
   --card-pressed: #654c44;
   --card-accent: #eac59e;
 }
-.explore-more h2 { margin: 0 0 12px; }
+.explore-more-label { color: var(--ink); font-size: 24px; font-weight: 700; line-height: 1.25; margin: 0 0 12px; }
 .game-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
 .explore-more .game-card {
   display: grid;
@@ -234,7 +241,11 @@ body .icon-button { min-width: 44px; border: 0; padding: 0; background: transpar
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; top: -80px; left: 12px; z-index: 120; background: var(--paper); padding: 12px; }
 .skip-link:focus { top: 8px; }
-@media(min-width: 700px) { #root > .globe-loading { min-height: calc(min(600px, 100svh - 230px) + 140px); } .globe-stage, .globe-container { max-width: min(600px, calc(100svh - 230px)); } }
+@media(min-width: 700px) {
+  #root > .globe-loading { min-height: calc(min(600px, 100svh - 230px) + 140px); }
+  .globe-stage, .globe-container { max-width: min(600px, calc(100svh - 230px)); }
+  .practice-section { --globe-size: min(600px, calc(100svh - 230px)); }
+}
 @media(max-width: 720px) {
   .site-header, .game-section, .explore-more, .reading-content, .site-footer { margin-left: 16px; margin-right: 16px; }
   .site-header { margin-top: 12px; }
@@ -242,7 +253,7 @@ body .icon-button { min-width: 44px; border: 0; padding: 0; background: transpar
   .game-section { padding-top: 10px; }
   .guesser #guess-feedback { font-size: 13px; }
   .modal { padding: 18px; }
-  body h2 { font-size: 22px; }
+  body h2, .explore-more-label { font-size: 22px; }
 }
 @media(max-width: 390px) { .site-header .wordmark { font-size: 20px; } }
 @media(max-width: 340px) { .site-header .wordmark { font-size: 18px; } }

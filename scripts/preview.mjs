@@ -1,15 +1,16 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-const root=path.resolve('build');
+const root=path.resolve(process.env.PREVIEW_BUILD_DIR || 'build');
 const port=Number(process.env.PORT||4173);
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ico':'image/x-icon','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain; charset=utf-8'};
 const redirects={'/game':'/','/settings':'/#settings'};
 http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');let pathname;
  try{pathname=decodeURIComponent(url.pathname);}catch{res.writeHead(400);res.end('Bad request');return;}
- if (pathname === '/globle-capitals' || pathname === '/globle-capitals/index.html') {
-  res.writeHead(301, { Location: '/globle-capitals/' + url.search });res.end();return;
+ const gameAlias = pathname.match(/^\/(globle-capitals|globle-practice)(?:\/index\.html)?$/);
+ if (gameAlias) {
+  res.writeHead(301, { Location: `/${gameAlias[1]}/${url.search}` });res.end();return;
  }
  if(redirects[pathname]) {res.writeHead(301,{Location:redirects[pathname]});res.end();return;}
  let file=path.resolve(root,'.'+pathname);

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { site, rules } from '../site/content.mjs';
 import { capitalsSite, capitalsReading } from '../site/capitals-content.mjs';
+import { practiceSite, practiceReading } from '../site/practice-content.mjs';
 import { gameCards } from '../site/game-cards.mjs';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,23 +41,23 @@ function exploreMore(gameIds) {
    </a></li>`;
  }).join('');
  return `
-  <section class="explore-more" aria-labelledby="explore-more-title">
-   <h2 id="explore-more-title">Explore More</h2>
+  <nav class="explore-more" aria-labelledby="explore-more-title">
+   <p class="explore-more-label" id="explore-more-title">Explore More</p>
    <ul class="game-card-grid" role="list">${cards}</ul>
-  </section>`;
+  </nav>`;
 }
-function navigation(game, capitals) {
- const brand = capitals ? "Globle Capitals" : `<a href="/" aria-label="Globle Unlimited home">Globle Unlimited</a>`;
- return `<header class="site-header"><a class="header-control" href="${capitals ? "#how-to-play" : "/#how-to-play"}" aria-label="How to play" title="How to play">${icon('help')}</a>${game?`<h1 class="wordmark">${brand}</h1>`:`<div class="wordmark">${brand}</div>`}<nav aria-label="Game navigation">${game?`<button class="header-control" data-game-action="statistics" aria-label="Stats" title="Statistics" disabled>${icon('stats')}</button><button class="header-control" data-game-action="settings" aria-label="Settings" title="Settings" disabled>${icon('settings')}</button>`:`<a class="header-control" href="/#statistics" aria-label="Stats" title="Statistics">${icon('stats')}</a><a class="header-control" href="/#settings" aria-label="Settings" title="Settings">${icon('settings')}</a>`}</nav></header>`;
+function navigation(game, gameName) {
+ const brand = gameName ? escape(gameName) : `<a href="/" aria-label="Globle Unlimited home">Globle Unlimited</a>`;
+ return `<header class="site-header"><a class="header-control" href="${gameName ? "#how-to-play" : "/#how-to-play"}" aria-label="How to play" title="How to play">${icon('help')}</a>${game?`<h1 class="wordmark">${brand}</h1>`:`<div class="wordmark">${brand}</div>`}<nav aria-label="Game navigation">${game?`<button class="header-control" data-game-action="statistics" aria-label="Stats" title="Statistics" disabled>${icon('stats')}</button><button class="header-control" data-game-action="settings" aria-label="Settings" title="Settings" disabled>${icon('settings')}</button>`:`<a class="header-control" href="/#statistics" aria-label="Stats" title="Statistics">${icon('stats')}</a><a class="header-control" href="/#settings" aria-label="Settings" title="Settings">${icon('settings')}</a>`}</nav></header>`;
 }
 const footer = `<footer class="site-footer"><p>© 2026 ${escape(site.name)}</p></footer>`;
 const schema = JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:site.name,url:site.url+'/',inLanguage:'en'}).replace(/</g,'\\u003c');
-function page({title, description, route, content, game=false, notFound=false, capitals=false,
+function page({title, description, route, content, game=false, notFound=false, gameName,
  image='/images/share.png', imageAlt='Globle Unlimited daily country game', assets=''}) {
  const canonical=site.url+route;
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f8fc"><title>${escape(title)}</title><meta name="description" content="${escape(description)}">${notFound?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${canonical}">`}<meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Globle Unlimited"><meta property="og:image" content="${site.url}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(capitals ? imageAlt : "Globle Unlimited: a daily country game with unlimited guesses")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${site.url}${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}"><link rel="icon" href="/favicon/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"><link rel="manifest" href="/favicon/site.webmanifest"><link rel="stylesheet" href="/site.css">${game?`<script type="application/ld+json">${schema}</script>`:''}${assets}</head><body><a class="skip-link" href="#main">Skip to content</a>${navigation(game, capitals)}<main id="main">${content}</main>${footer}</body></html>`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f8fc"><title>${escape(title)}</title><meta name="description" content="${escape(description)}">${notFound?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${canonical}">`}<meta property="og:type" content="website"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Globle Unlimited"><meta property="og:image" content="${site.url}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(gameName ? imageAlt : "Globle Unlimited: a daily country game with unlimited guesses")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${site.url}${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}"><link rel="icon" href="/favicon/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"><link rel="manifest" href="/favicon/site.webmanifest"><link rel="stylesheet" href="/site.css">${game?`<script type="application/ld+json">${schema}</script>`:''}${assets}</head><body><a class="skip-link" href="#main">Skip to content</a>${navigation(game, gameName)}<main id="main">${content}</main>${footer}</body></html>`;
 }
-const home=page({title:site.title,description:site.description,route:'/',game:true,content:`<section class="game-section" aria-label="Daily country puzzle"><p class="new-player-hint">Need help? <a href="#how-to-play">How to play</a></p><div id="root"><p class="globe-loading" role="status">Loading the game… You can read the rules below.</p></div><noscript><p>This interactive game needs JavaScript and WebGL. You can read all rules below without JavaScript.</p></noscript></section>${exploreMore(['capitals'])}<div class="reading-content"><p class="site-intro">${site.intro}</p>${rules(example)}</div>`});
+const home=page({title:site.title,description:site.description,route:'/',game:true,content:`<section class="game-section" aria-label="Daily country puzzle"><p class="new-player-hint">Need help? <a href="#how-to-play">How to play</a> <a class="mode-link" href="/globle-practice/">Practice mode</a></p><div id="root"><p class="globe-loading" role="status">Loading the game… You can read the rules below.</p></div><noscript><p>This interactive game needs JavaScript and WebGL. You can read all rules below without JavaScript.</p></noscript></section>${exploreMore(['capitals', 'practice'])}<div class="reading-content"><p class="site-intro">${site.intro}</p>${rules(example)}</div>`});
 let assets = '<script defer src="/static/js/bundle.js"></script>';
 if (production) {
  const built = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
@@ -94,18 +95,26 @@ const capitalsDemo = ['Tokyo', 'London'].map(city => {
 const staticReveals = `<div class="puzzle-reveal-actions" role="group" aria-label="Hints and answers">${[
  ['show-hint', 'Show hint'], ['reveal-today', 'Reveal today’s answer'], ['reveal-yesterday', 'Reveal yesterday’s answer'],
 ].map(([id, label]) => `<button id="${id}" class="text-button" type="button" disabled>${label}</button>`).join('')}</div>`;
-const capitals = page({ ...capitalsSite, game: true, capitals: true, assets, content: `
+const capitals = page({ ...capitalsSite, game: true, gameName: gameCards.capitals.title, assets, content: `
  <section class="game-section" aria-label="Daily capital city puzzle">
   <p class="new-player-hint">Need help? <a href="#how-to-play">How to play</a></p>
   <div id="root"><div class="globe-loading" role="status">Loading the game… You can read the rules below.</div>${staticReveals}</div>
   <noscript><p>Enable JavaScript to play the game and open hints and answers.</p></noscript>
- </section>${exploreMore(['country'])}${capitalsReading(capitalsDemo)}` });
+ </section>${exploreMore(['country', 'practice'])}${capitalsReading(capitalsDemo)}` });
+const practice = page({ ...practiceSite, game: true, gameName: gameCards.practice.title, assets, content: `
+ <section class="game-section practice-section" aria-label="Country practice game">
+  <p class="new-player-hint">Need help? <a href="#how-to-play">How to play</a> <a class="mode-link" href="/">Daily challenge</a></p>
+  <div id="root"><div class="globe-loading practice-loading" role="status">Loading the game… You can read the rules below.</div></div>
+  <noscript><p>This interactive game needs JavaScript. You can read all rules below without JavaScript.</p></noscript>
+ </section>${exploreMore(['country', 'capitals'])}${practiceReading}` });
+fs.mkdirSync(path.join(out, 'globle-practice'), { recursive: true });
+fs.writeFileSync(path.join(out, 'globle-practice', 'index.html'), practice);
 fs.mkdirSync(path.join(out, 'globle-capitals'), { recursive: true });
 fs.writeFileSync(path.join(out, 'globle-capitals', 'index.html'), capitals);
 // About and Privacy are deferred. Their drafts stay in site/content.mjs.
 fs.writeFileSync(path.join(out,'404.html'),page({title:'Page not found — Globle Unlimited',description:'This page could not be found. Return to the daily country puzzle.',route:'/404',notFound:true,content:'<div class="reading-content auxiliary"><h1>That country is still on the map. This page isn’t.</h1><p>The address may have changed.</p><a class="primary-button" href="/">Play Globle Unlimited</a></div>'}));
 fs.writeFileSync(path.join(out,'robots.txt'),`User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
-fs.writeFileSync(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url><url><loc>${site.url}${capitalsSite.route}</loc></url></urlset>\n`);
+fs.writeFileSync(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc></url><url><loc>${site.url}${capitalsSite.route}</loc></url><url><loc>${site.url}${practiceSite.route}</loc></url></urlset>\n`);
 const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
 fs.writeFileSync(path.join(out, 'license.txt'), `Globle Unlimited adapts Globle by The Abe Train (https://globle-game.com/).\n\n${license}`);
 console.log(`Generated ${production?'production':'development'} static files.`);

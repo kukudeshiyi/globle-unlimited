@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-13T03:30:16.410Z",
+  "time": "2026-12-16T00:42:50.655Z",
   "scope": "Local build files only; remote checks pending",
   "results": [
     {
@@ -11,6 +11,13 @@
     },
     {
       "page": "/globle-capitals/",
+      "initialHTML": "pass",
+      "exactCopyAndMetadata": "pass",
+      "linksAndAssets": "pass",
+      "exploreMore": "pass"
+    },
+    {
+      "page": "/globle-practice/",
       "initialHTML": "pass",
       "exactCopyAndMetadata": "pass",
       "linksAndAssets": "pass",

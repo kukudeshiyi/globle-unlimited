@@ -134,7 +134,7 @@ FAQ SHALL 使用 H2 `Frequently asked questions` 和以下两个 H3 问题与正
 
 ### Requirement: Explore More 站内游戏互链
 
-Country 首页与 Capitals 页 SHALL 在完整游戏区之后、玩法导语之前渲染 `Explore More`（H2）。首页展示 `Globle Capitals` 卡片并指向 `/globle-capitals/`。Capitals 展示 `Globle Unlimited` 卡片并指向 `/`。整卡 SHALL 为初始 HTML 中的 `<a href>`。可见链接标题使用游戏名。卡片名称、简介、缩略图和路径按游戏集中维护，与页面 TDH 独立。区块沿用两页的 672 px 内容宽度、移动端边距、深浅主题和焦点样式。卡片网格在桌面用两列，在窄屏用一列。单张卡片在两列布局中靠左。
+Country 首页与 Capitals 页 SHALL 在完整游戏区之后、玩法导语之前渲染 `Explore More` 站内导航。用 `<p>` 显示 `Explore More`，并用 `aria-labelledby` 将该文案设为 `<nav>` 的名称。首页展示 `Globle Capitals` 卡片并指向 `/globle-capitals/`。Capitals 展示 `Globle Unlimited` 卡片并指向 `/`。整卡 SHALL 为初始 HTML 中的 `<a href>`。可见链接标题使用游戏名。卡片名称、简介、缩略图和路径按游戏集中维护，与页面 TDH 独立。区块沿用两页的 672 px 内容宽度、移动端边距、深浅主题和焦点样式。卡片网格在桌面用两列，在窄屏用一列。单张卡片在两列布局中靠左。
 
 #### Scenario: 从另一款游戏进入
 
