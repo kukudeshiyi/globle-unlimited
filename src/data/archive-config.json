@@ -1,0 +1,10 @@
+{
+  "start": "1970-01-01",
+  "recentCount": 7,
+  "findHeading": "Find a Globle Puzzle by Date",
+  "dateLabel": "Puzzle date",
+  "findButton": "Find puzzle",
+  "recentHeading": "Recent Globle Puzzles",
+  "recentDescription": "Browse the latest seven archived puzzles, or use the date picker to find another date.",
+  "noScript": "Enable JavaScript to look up or play an archived puzzle."
+}

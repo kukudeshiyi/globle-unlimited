@@ -8,7 +8,7 @@ const redirects={'/game':'/','/settings':'/#settings'};
 http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');let pathname;
  try{pathname=decodeURIComponent(url.pathname);}catch{res.writeHead(400);res.end('Bad request');return;}
- const gameAlias = pathname.match(/^\/(globle-capitals|globle-practice)(?:\/index\.html)?$/);
+ const gameAlias = pathname.match(/^\/(globle-capitals|globle-practice|globle-archive)(?:\/index\.html)?$/);
  if (gameAlias) {
   res.writeHead(301, { Location: `/${gameAlias[1]}/${url.search}` });res.end();return;
  }

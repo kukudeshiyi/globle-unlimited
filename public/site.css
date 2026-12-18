@@ -258,3 +258,24 @@ body .icon-button { min-width: 44px; border: 0; padding: 0; background: transpar
 @media(max-width: 390px) { .site-header .wordmark { font-size: 20px; } }
 @media(max-width: 340px) { .site-header .wordmark { font-size: 18px; } }
 @media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Archive-specific date controls; the game below uses the Country layout. */
+.site-header-archive { grid-template-columns: 44px minmax(0,1fr) 44px; }
+.archive-intro { margin: 4px 0 18px; }
+.archive-section h2 { margin: 16px 0 6px; font-size: clamp(1.15rem, 4vw, 1.4rem); }
+.archive-section h2 + p { margin: 0 0 10px; }
+.archive-form, .archive-row-main, .archive-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.archive-form { align-items: flex-end; margin: 12px 0; }
+.archive-date-field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.archive-date-field input { display: block; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); font: inherit; }
+html[data-theme=dark] .archive-date-field input { color-scheme: dark; }
+.archive-form button:disabled { opacity: .6; cursor: not-allowed; }
+.archive-days { list-style: none; margin: 0; padding: 0; }
+.archive-row { border-top: 1px solid var(--line); }
+.archive-days li:last-child { border-bottom: 1px solid var(--line); }
+.archive-row-main, .archive-context { justify-content: space-between; }
+.archive-row p { margin: 0 0 8px; }
+.archive-actions { display: flex; flex-wrap: wrap; }
+.archive-section .archive-actions button, .archive-context button { min-height: 44px; }
+.archive-context { margin: 0 0 8px; }
+.archive-context p { margin: 0; font-weight: 700; }

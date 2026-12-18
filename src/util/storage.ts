@@ -17,6 +17,9 @@ export function validateStoredValue(key: string, v: any): boolean {
         return ["nightMode", "highContrast", "prideMode"].every(k => typeof v[k] === "boolean");
     if (key === "guesses")
         return validDay(v.day) && Array.isArray(v.countries) && v.countries.every((n: unknown) => typeof n === "string");
+    if (key.startsWith("archiveGuesses:"))
+        return key === `archiveGuesses:${v.day}` && validCalendarDay(v.day) && Array.isArray(v.countries) &&
+            new Set(v.countries).size === v.countries.length && v.countries.every(validCountryName);
     if (key.startsWith("capitalGuesses:"))
         return key === `capitalGuesses:${v.day}` && validCalendarDay(v.day) && Array.isArray(v.ids) && v.ids.every(count);
     if (key === "capitalStatistics")

@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { gameCards } from '../site/game-cards.mjs';
 import { practiceSite } from '../site/practice-content.mjs';
+import { archiveSite, archiveIntro, archiveSteps, archiveHowToPlay, archiveFaq } from '../site/archive-content.mjs';
 import * as capitals from '../site/capitals-content.mjs';
 const results=[];
 const file=path.join('build','index.html');
@@ -18,11 +19,11 @@ function checkExploreMore(html, expectedCards) {
  assert.equal(links.length, expectedCards.length, 'Wrong number of game cards');
  for (const [index, id] of expectedCards.entries()) {
   const [, href, label, anchor] = links[index];
-  const { href: destination, title, thumbnail, description } = gameCards[id];
+  const { href: destination, title, thumbnail, thumbnailAlt, description } = gameCards[id];
   assert.equal(href, destination);
   assert(anchor.includes(`<strong id="${label}">${title}</strong>`), `Missing descriptive link text: ${title}`);
-  assert(anchor.includes(description));
-  assert(anchor.includes(`src="${thumbnail}" width="48" height="48" alt="" loading="lazy" decoding="async"`));
+  assert(anchor.includes(description.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
+  assert(anchor.includes(`src="${thumbnail}" width="48" height="48" alt="${thumbnailAlt}" loading="lazy" decoding="async"`));
   assert(fs.existsSync(path.join('build', destination, 'index.html')), `Missing destination page: ${destination}`);
   assert(fs.existsSync(path.join('build', thumbnail)), `Missing thumbnail: ${thumbnail}`);
  }
@@ -43,7 +44,7 @@ function checkExploreMore(html, expectedCards) {
    const target=path.join('build',href);
    assert(fs.existsSync(target),`${file}: missing ${href}`);
  }
- checkExploreMore(html, ['capitals', 'practice']);
+ checkExploreMore(html, ['capitals', 'practice', 'archive']);
  assert(html.includes('<a class="mode-link" href="/globle-practice/">Practice mode</a>'));
  assert(html.includes('For more rounds, play <a href="/globle-practice/">Globle Practice</a> and start a new round anytime.'));
  results.push({page:'/',initialHTML:'pass',uniqueHeadingAndMetadata:'pass',linksAndAssets:'pass',exploreMore:'pass'});
@@ -112,7 +113,7 @@ for(const match of home.matchAll(/<script type="application\/ld\+json">(.*?)<\/s
  for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
   assert(fs.existsSync(path.join('build', href)), `Missing Capitals asset ${href}`);
  }
- checkExploreMore(body, ['country', 'practice']);
+ checkExploreMore(body, ['country', 'practice', 'archive']);
  const png = fs.readFileSync(path.join('build', image));
  assert.equal(png.subarray(1, 4).toString(), 'PNG');
  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
@@ -152,7 +153,7 @@ for(const match of home.matchAll(/<script type="application\/ld\+json">(.*?)<\/s
  assert.equal(schema['@type'], 'WebSite');
  assert.equal(schema.name, 'Globle Unlimited');
  assert.equal(schema.url, 'https://globleunlimited.app/');
- checkExploreMore(html, ['country', 'capitals']);
+ checkExploreMore(html, ['country', 'capitals', 'archive']);
  for (const [, anchor] of body.matchAll(/href="#([^"]+)"/g)) {
   assert.equal(body.split(`id="${anchor}"`).length - 1, 1, `Missing or duplicate Practice anchor ${anchor}`);
  }
@@ -167,8 +168,45 @@ for(const match of home.matchAll(/<script type="application\/ld\+json">(.*?)<\/s
  assert(thumbnail.length < 100_000);
  results.push({ page: route, initialHTML: 'pass', exactCopyAndMetadata: 'pass', linksAndAssets: 'pass', exploreMore: 'pass' });
 }
+{
+ const { title, description, route, image, imageAlt } = archiveSite;
+ const origin = 'https://globleunlimited.app';
+ const html = fs.readFileSync(path.join('build', route, 'index.html'), 'utf8');
+ const [head, body] = html.split('</head>');
+ const config = JSON.parse(fs.readFileSync('src/data/archive-config.json'));
+ for (const regex of [/<title>/g, /<meta name="description"/g, /<link rel="canonical"/g, /<h1(?: |>)/g]) assert.equal([...html.matchAll(regex)].length, 1);
+ for (const value of [
+  '<html lang="en">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+  `<title>${title}</title>`, `<meta name="description" content="${description}">`, `<link rel="canonical" href="${origin}${route}">`,
+  '<meta property="og:site_name" content="Globle Archive">', '<meta property="og:type" content="website">',
+  '<meta name="twitter:card" content="summary_large_image">', `<meta property="og:url" content="${origin}${route}">`,
+  ...Object.entries({ title, description, image: origin + image, 'image:alt': imageAlt }).flatMap(([field, value]) => [
+   `<meta property="og:${field}" content="${value}">`, `<meta name="twitter:${field}" content="${value}">`,
+  ]),
+ ]) assert(head.includes(value), value);
+ assert(!/noindex|nofollow|Globle Unlimited/.test(html));
+ const schema = JSON.parse(head.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+ assert.equal(schema['@type'], 'CollectionPage');
+ assert.equal(schema.name, title);
+ assert.equal(schema.url, `${origin}${route}`);
+ assert(body.includes('<h1 class="wordmark"><span>Globle Archive</span><span class="visually-hidden">: Past Puzzles and Answers</span></h1>'));
+ const headings = [...body.matchAll(/<h([1-6])(?:\s|>)/g)].map(([, level]) => Number(level));
+ assert.deepEqual(headings, [1, 2, 2, 2, 2, 3, 3, 3]);
+ for (const text of [archiveIntro, archiveHowToPlay, ...archiveSteps, ...archiveFaq.flat(), config.findHeading, config.dateLabel, config.findButton,
+  config.recentHeading, config.recentDescription, config.noScript, '© 2026 Globle Archive', 'How to Play Past Globle Puzzles']) assert(body.includes(text), text);
+ for (const [pattern, text] of [/globle archive/i, /globle archive by date/i, /play past globle puzzles/i, /globle answers by date/i].map((pattern, n) => [pattern, [title, description, body, body][n]])) assert(pattern.test(text));
+ assert(!/data-game-action="statistics"|\?date=/.test(body));
+ checkExploreMore(html, ['dailyChallenge', 'practice', 'capitals']);
+ for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) assert(fs.existsSync(path.join('build', href)), href);
+ for (const [, anchor] of body.matchAll(/href="#([^"]+)"/g)) assert.equal(body.split(`id="${anchor}"`).length - 1, 1);
+ const png = fs.readFileSync(path.join('build', image));
+ assert.equal(png.subarray(1, 4).toString(), 'PNG');
+ assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+ assert(png.length < 250_000);
+ results.push({ page: route, initialHTML: 'pass', exactCopyAndMetadata: 'pass', linksAndAssets: 'pass', exploreMore: 'pass' });
+}
 assert(fs.existsSync('build/404.html'));
-const sitemap=fs.readFileSync('build/sitemap.xml','utf8');assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url),['https://globleunlimited.app/', 'https://globleunlimited.app/globle-capitals/', 'https://globleunlimited.app/globle-practice/']);assert(!sitemap.includes('lastmod'));
+const sitemap=fs.readFileSync('build/sitemap.xml','utf8');assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url),['https://globleunlimited.app/', 'https://globleunlimited.app/globle-capitals/', 'https://globleunlimited.app/globle-practice/', 'https://globleunlimited.app/globle-archive/']);assert(!sitemap.includes('lastmod'));
 const robots=fs.readFileSync('build/robots.txt','utf8');assert(robots.includes('Sitemap: https://globleunlimited.app/sitemap.xml'));assert(!robots.includes('Disallow: /\n'));
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())walk(file);else assert(!/\.map$|^ads\.txt$|^\.env|^AGENTS\.md$/.test(entry.name),`Unexpected publish file ${file}`);}}
 walk('build');

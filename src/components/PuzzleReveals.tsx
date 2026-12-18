@@ -17,11 +17,12 @@ export function PuzzleRevealPlaceholder() {
     </div>;
 }
 
-export function PuzzleRevealControls({ day, previousDate, answer, previousAnswer }: {
+export function PuzzleRevealControls({ day, previousDate, answer, previousAnswer, archive }: {
     day: string;
-    previousDate: string;
+    previousDate?: string;
     answer: string;
-    previousAnswer: string;
+    previousAnswer?: string;
+    archive?: boolean;
 }) {
     const [showHint, setShowHint] = useState(false);
     const [showToday, setShowToday] = useState(false);
@@ -35,17 +36,17 @@ export function PuzzleRevealControls({ day, previousDate, answer, previousAnswer
             </button>
             <button id="reveal-today" className="text-button" type="button" aria-expanded={showToday}
                 aria-controls="puzzle-answer-today" onClick={() => setShowToday(!showToday)}>
-                {showToday ? "Hide today’s answer" : "Reveal today’s answer"}
+                {archive ? (showToday ? "Hide answer" : "Show answer") : (showToday ? "Hide today’s answer" : "Reveal today’s answer")}
             </button>
-            <button id="reveal-yesterday" className="text-button" type="button" aria-expanded={showYesterday}
+            {previousDate && <button id="reveal-yesterday" className="text-button" type="button" aria-expanded={showYesterday}
                 aria-controls="puzzle-answer-yesterday" onClick={() => setShowYesterday(!showYesterday)}>
                 {showYesterday ? "Hide yesterday’s answer" : "Reveal yesterday’s answer"}
-            </button>
+            </button>}
         </div>
         <div className="puzzle-reveal-results" aria-live="polite">
             <div id="puzzle-hint">{showHint && <p>First letter: <strong>{answer[0]}</strong></p>}</div>
-            <div id="puzzle-answer-today">{showToday && <p><time dateTime={day}>{day}</time>: <strong>{answer}</strong></p>}</div>
-            <div id="puzzle-answer-yesterday">{showYesterday && <p><time dateTime={previousDate}>{previousDate}</time>: <strong>{previousAnswer}</strong></p>}</div>
+            <div id="puzzle-answer-today">{showToday && <p>{archive ? "Answer" : <time dateTime={day}>{day}</time>}: <strong>{answer}</strong></p>}</div>
+            {previousDate && <div id="puzzle-answer-yesterday">{showYesterday && <p><time dateTime={previousDate}>{previousDate}</time>: <strong>{previousAnswer}</strong></p>}</div>}
         </div>
     </div>;
 }
